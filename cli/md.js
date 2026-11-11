@@ -133,7 +133,7 @@ async function exportMd(entries, cfg, { since, enrich, lang } = {}) {
   for (const entry of entries) {
     try {
       if (since && entry.published_at && new Date(entry.published_at) < new Date(since)) {
-        skipped.push(`${entry.title}（早于起始日期，跳过）`);
+        skipped.push(ui().mdSkippedOld(entry.title));
         continue;
       }
       if (state[entry.url]) {

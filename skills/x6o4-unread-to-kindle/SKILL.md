@@ -1,6 +1,6 @@
 ---
 name: x6o4-unread-to-kindle
-description: 把 RSS Cloud 未读文章生成 epub 电子书自动推送到 Kindle 邮箱。当用户说「把未读文章推到 Kindle」「整理一下未读」「推点东西到我 Kindle 上看」等时使用。免确认直推：自动筛选、生成、发送、标记已读，事后一次性汇报。
+description: 把 RSS Cloud 未读文章生成 epub 电子书自动推送到 Kindle 邮箱。当用户说「把未读文章推到 Kindle」「整理一下未读」「推点东西到我 Kindle 上看」等时使用。免确认直推：自动筛选、生成、发送、标记已读，事后一次性汇报。English — Generate an epub e-book from RSS Cloud unread articles and push it to the user's Kindle email automatically. Use it when the user says "push my unread articles to my Kindle", "send something to my Kindle to read", "tidy up my unread" etc. It sends without asking for confirmation step by step; it filters, builds, sends and marks articles as read, then reports everything once at the end.
 ---
 
 # 未读文章 → Kindle epub（免确认直推）

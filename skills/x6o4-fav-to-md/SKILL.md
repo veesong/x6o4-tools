@@ -1,6 +1,6 @@
 ---
 name: x6o4-fav-to-md
-description: 把 RSS Cloud 收藏（星标）文章批量转成高质量 Markdown 文件写入 Obsidian 等笔记库目录（含来源/链接/时间 frontmatter，图片本地化，按来源链接幂等去重）。当用户说「收藏转 Markdown」「把收藏存进笔记」「导出收藏到 Obsidian」等时使用。
+description: 把 RSS Cloud 收藏（星标）文章批量转成高质量 Markdown 文件写入 Obsidian 等笔记库目录（含来源/链接/时间 frontmatter，图片本地化，按来源链接幂等去重）。当用户说「收藏转 Markdown」「把收藏存进笔记」「导出收藏到 Obsidian」等时使用。English — Convert RSS Cloud starred (bookmarked) articles into high-quality Markdown files in batch and write them into a notes vault such as Obsidian (frontmatter with source/link/date, images stored locally, safe to re-run because each article is identified by its source link). Use it when the user says "export my starred articles to Markdown", "save my bookmarks into my notes", "export my saved articles to Obsidian" etc.
 ---
 
 # 收藏文章 → Markdown（幂等导出，收藏保留）

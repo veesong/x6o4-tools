@@ -117,7 +117,7 @@ The language of the e-book follows you automatically: talk to the AI in English 
 
 ## More documentation
 
-- Detailed reference for every command (for you or your AI; currently written in Chinese): [docs/cli.md](docs/cli.md)
+- Detailed reference for every command, in English and Chinese (for you or your AI): [docs/cli.md](docs/cli.md#english-doc)
 
 ## License
 

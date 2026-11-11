@@ -1,6 +1,6 @@
 ---
 name: x6o4-fav-to-kindle
-description: 把 RSS Cloud 收藏（星标）文章生成 epub 电子书自动推送到 Kindle 邮箱，收藏状态保持不变。当用户说「把收藏推到 Kindle」「收藏的文章我想在 Kindle 上看」等时使用。免确认直推：不改动服务端任何状态，只需只读令牌。
+description: 把 RSS Cloud 收藏（星标）文章生成 epub 电子书自动推送到 Kindle 邮箱，收藏状态保持不变。当用户说「把收藏推到 Kindle」「收藏的文章我想在 Kindle 上看」等时使用。免确认直推：不改动服务端任何状态，只需只读令牌。English — Generate an epub e-book from RSS Cloud starred (bookmarked) articles and push it to the user's Kindle email; the star state stays unchanged. Use it when the user says "push my starred articles to my Kindle", "I want to read my saved articles on my Kindle" etc. It sends without asking for confirmation step by step; it changes nothing on the server and needs only a read-only token.
 ---
 
 # 收藏文章 → Kindle epub（免确认直推，收藏保留）

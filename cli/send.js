@@ -121,8 +121,8 @@ function runAgently(args, cwd, timeoutMs = AGENTLY_TIMEOUT_BASE_MS) {
     child.on('close', (code) => {
       if (code === 0) return resolve({ err: null, stdout, stderr });
       const reason = code === null
-        ? `超过 ${Math.round(timeoutMs / 1000)} 秒未完成，命令被强制结束`
-        : `退出码 ${code}`;
+        ? ui().agentlyKilled(Math.round(timeoutMs / 1000))
+        : ui().agentlyExitCode(code);
       resolve({ err: new Error(reason), stdout, stderr });
     });
   });
@@ -189,9 +189,9 @@ async function findSentId(run, cwd, subject, sinceMs, { attempts = 2, intervalMs
 // 返回提醒文字（不抛错：清理是收尾动作，不应让已成功的推送整体报错）。
 async function removeSentById(run, cwd, id) {
   const trash = await runAgentlyConfirmed(run, ['message', '+trash', '--id', id], cwd);
-  if (trash.err) return `邮件 ${id} 移入已删除失败，副本未清理`;
+  if (trash.err) return ui().sendTrashFail(id);
   const del = await runAgentlyConfirmed(run, ['message', '+delete', '--id', id], cwd);
-  if (del.err) return `邮件 ${id} 已移入已删除，但彻底清除失败（30 天后自动清除，也可在邮箱里手动清空）`;
+  if (del.err) return ui().sendDeleteFail(id);
   return null;
 }
 

@@ -111,7 +111,7 @@ x6o4 skills install
 
 ## 更多文档
 
-- 全部命令的详细说明（给你或你的 AI 看）：[docs/cli.md](docs/cli.md)
+- 全部命令的详细说明（给你或你的 AI 看，中英双语）：[docs/cli.md](docs/cli.md#chinese-doc)
 
 ## 许可
 

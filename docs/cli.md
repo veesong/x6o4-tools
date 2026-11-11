@@ -1,4 +1,163 @@
-# x6o4 命令行说明
+# x6o4 CLI Reference · 命令行说明
+
+[English Doc](#english-doc) ｜ [Chinese Doc 中文](#chinese-doc) — the two sections carry the same content; ｜ 两节内容一致。
+
+---
+
+# English Doc
+
+`x6o4` is the small tool this repository provides. Normally your AI assistant runs it for you; you can also use it yourself in a terminal. Install: `npm install -g x6o4-tools` (needs Node.js 18 or newer); after installing, just type `x6o4`.
+
+**Terminal output language**: every command's prompts and errors exist in two sets, Chinese and English, chosen by "`--lang` flag > config `ui.language` > system locale" — a Chinese system gets Chinese, any other system gets English. `x6o4 login` also asks you once, bilingually, on first login; `x6o4 config language zh|en|auto` shows or changes it at any time. `--lang` works on **any** command (it only switches that run's terminal language); on build-epub / send-kindle / export-md it also decides the language of the generated output (see each command below).
+
+## Where it connects and where things are stored
+
+It always connects to the official RSS Cloud service `https://rss-cloud.x6o4.com`; no configuration needed.
+
+Your credentials and personal settings are stored on **your own computer**, in the `.x6o4-tools` folder of your user directory:
+
+| File | What it is | Edit by hand? |
+|---|---|---|
+| `config.json` | your configuration | yes (see the table below) |
+| `export-state.json` | the tool's own record of "which articles are already in your notes" | no |
+| `skip-state.json` | the tool's own record of "which articles stay out of screening for 30 days" | no |
+| `sync-state.json` | the tool's own record of "how far incremental unread fetching has progressed" (separate progress per category/feed) | no |
+
+## Configuration file (config.json) fields
+
+| Field | Purpose | Default |
+|---|---|---|
+| `base_url` | service address | the official address (normally leave it alone) |
+| `token` | long-lived token obtained at login | empty (written automatically by `login`) |
+| `kindle_email` | your Kindle receive address | empty |
+| `mail_transport` | how mail is sent: `smtp` or `agently` | `smtp` |
+| `smtp` | sender mailbox: `preset` / `host` / `port` / `secure` / `user` / `pass` (only needed with `smtp`) | empty |
+| `mail` | per-email total attachment size cap `max_attachment_mb` (unread pushes pack the e-book up to this cap) | `45` |
+| `obsidian` | notes vault: `vault_dir` (required), `subdir`, `assets_subdir`, `download_images` | `RSS`, `RSS/assets`, `true` |
+| `epub` | e-book generation: `image_max_width` / `image_jpeg_quality` / `image_grayscale` / `max_total_mb` / `max_articles_per_book` / `language` (language of the book's fixed texts and title, `zh` or `en`; empty = follow system locale) | `1200` / `70` / `true` / `20` / `50` / empty |
+| `unread` | per-run article target and cap `max_articles_per_run` (keeps fetching until the target is met) | `30` |
+| `ui` | interface language `language` (language of terminal prompts and errors, `zh` or `en`; empty = follow system locale). Independent of `epub.language`: this one governs the terminal conversation, that one governs the produced book and email | empty |
+
+`smtp.preset` accepts `qq` / `163` / `gmail` / `outlook` / `icloud`: once chosen, the server settings are filled in automatically; you only add `user` (the mailbox account) and `pass` (an **app password**, not the login password; how to get one is in the README).
+
+When `mail_transport` is `agently`, sending goes through agent mail (Tencent's separate agent-mailbox product, not QQ Mail) via its official command-line tool [agently-cli](https://agent.qq.com/doc/cli-setup.md) (first `npm install -g @tencent-qqmail/agently-cli`, then run `agently-cli auth login` once in a terminal for browser authorization); none of the `smtp` fields or an app password is needed. This mailbox has only 1GB of total space, so after each successful send the tool finds that message in the "Sent" folder and permanently deletes it — only the copy in "Sent" is deleted, the recipient still receives the mail; if deletion fails, the push still counts as sent, with one extra reminder line in the result.
+
+## Subcommands
+
+### `x6o4 login [--name NAME] [--scope read|readwrite]`
+
+Type your RSS Cloud email and password in the terminal (the password is not echoed); a long-lived token is obtained and saved. If no interface language is configured, the first step asks once, bilingually, which language to use (`1. 中文  2. English`; Enter = follow the system; the choice is saved to `ui.language` and never asked again). The default is a **read-write** token — marking articles as read after a Kindle push needs write permission; if you only plan to use "starred articles to notes", add `--scope read`. When your token count reaches its limit, it lists your existing tokens and asks which one to revoke.
+
+### `x6o4 logout`
+
+Log out: revokes the long-lived token saved on this machine (invalid on the server immediately) and clears the local copy. The token is located by comparing the 12-character display prefix from the server's token list against the local token's prefix. Tokens on other computers are unaffected; to revoke everything, use `x6o4 tokens list` / `tokens revoke <n>` one by one, or change your RSS Cloud password (revokes every token immediately). If the local token is already invalid on the server, the local copy is simply cleared without an error.
+
+### `x6o4 status`
+
+Shows your account, subscription status, unread count, starred count, and token prefix (prefix only, never the full token).
+
+### `x6o4 tokens list` / `x6o4 tokens revoke <n>`
+
+List and revoke your long-lived tokens. After a revoke, that computer needs `login` again.
+
+### `x6o4 feeds`
+
+Lists your feeds and each feed's unread count. The number at the start of each line is the **feed id** (used by `entries --feed-id`, `feeds config --id`); the number inside the category brackets `[#id name]` is the **category id** (used by `entries --category-id`). A trailing `[fulltext]` or `[hotlink]` marks feeds with reading settings configured.
+
+### `x6o4 feeds config --id N --full true|false --referer true|false [--referer-url URL]`
+
+Saves one feed's reading settings to the server (shared with the phone app and the web management page):
+
+- `--full`: fetch the original page. On = when a feed only provides a summary, automatically open the article page and take the full text; off = don't.
+- `--referer`: defeat image hotlink protection. On = send the referring page when downloading images (protected image hosts only serve images then).
+- `--referer-url`: the referring URL to send; normally leave it empty (derived from the article's site).
+
+Needs a **read-write** token (the `login` default). Find ids with `x6o4 feeds`.
+
+### `x6o4 entries [options]`
+
+Fetches the article list. Common options:
+
+| Option | Purpose |
+|---|---|
+| `--status unread` or `read` | only unread / only read |
+| `--starred` | only starred |
+| `--feed-id N` / `--category-id N` | only one feed / one category |
+| `--limit N` (page size, max 100) / `--offset N` | paging. Note `--limit` caps a single page, not the total; to gather N candidates in one go, use `--fill N` |
+| `--min-reading-time N` | keep only articles whose reading time is at least N minutes |
+| `--fill N` | keeps turning pages (100 per page) until N candidates survive the filters, then stops — long articles at the back are still reached when the unread pool is clogged with short ones. Processing ends at the last candidate: same-page data after it is neither written to the file nor does it advance the cursor, so the next run fetches it again; entries excluded by the filters are passed over as the cursor advances (treated as processed) |
+| `--sync` | incremental fetch: only articles with an id greater than the local cursor (ascending by id, i.e. arrival order old to new); after `--out` writes successfully, the cursor advances automatically. The same mechanism as the reading app's incremental sync; cannot be combined with `--order`/`--direction`. With a `--category-id`/`--feed-id` filter, only that filter's own cursor advances (continuing from the larger of the global cursor and its own) — the global cursor stays put, so a later full unread fetch misses nothing in other categories. When the filter's cursor is below the global one, the output gains one notice line (with `--print`, a top-level `pool_bound_warning` field): unread at or below the global cursor is not in this candidate pool, because unfiltered fetches already processed it; to screen those again you need `sync reset` (below) |
+| `--excerpt N` | also include each article's summary (default 160 characters) |
+| `--out FILE` | write the full data to a file (**the article text is only in the file**, never on screen) |
+| `--print` | print metadata and summaries to the screen (not the text). Entry fields match the `--out` file, where `feed` is an object (with `id` and `title`); with `--fill` the top level also carries `exhausted` (`true` = the unread pool is drained, nothing more to fetch) |
+| `--no-skip-state` | don't filter by the skip list (filtered by default) |
+
+Without `--print`, a one-line summary is printed; what the numbers mean: "N in total" is the server-side count under the current conditions (status, filters, past the cursor) — with a filter whose cursor is below the global one, this excludes the backlog before the global cursor; "fetched X this run" is the number of entries written to the file and counted for cursor advance (with `--fill`, up to the last candidate); "Y excluded by skip list" is how many of this run's fetches the skip list removed; "unread pool exhausted" corresponds to `exhausted: true` in `--print` output.
+
+### `x6o4 build-epub --ids id1,id2 --from a.json[,b.json] [--max-mail-mb N] [--title TITLE] [--out FILE] [--lang zh|en]`
+
+Builds an epub e-book from the given articles; the article text comes from files written by `entries`; `--from` accepts several files comma-separated or repeated (`--from a.json --from b.json`, the two are equivalent). In Git Bash a single path argument is auto-converted to a Windows path, but a comma-separated whole string is not — with multiple files, prefer the repeated form. Without `--out` and `--title`, the file name and the in-book title both become "RSS Digest-DATE-FIRST TITLE and N more" (Chinese: 「RSS 阅读-日期-首篇标题 等N篇」; the date is today; the first title is capped at 24 characters for Chinese, 48 for English, truncated with an ellipsis beyond that; with a single article there is no count suffix; with multiple volumes each gets a suffix (1)(2), Chinese （一）（二）. Regenerating the same batch yields the same file name and simply overwrites; different batches on the same day start with different first titles, so name collisions are rare; the Kindle library shows the file name while most readers show the in-book title, and the two stay consistent). The epub is written to **the directory the command was run in** (the current working directory), not a temp directory; `--out` is a file-name prefix, not a "different directory" switch (a value containing a directory is honored, but the directory must already exist). On each volume's completion line, after "→" comes that volume's full path — copy it verbatim when sending.
+
+`--lang zh|en` sets the language of the **fixed texts inside the book**: the header "Source: / Author: / Published:", the footer "Original:", "Bookmark article", the contents-page title, the count suffix in the book title, the placeholder text when an image cannot be fetched, and the book's language declaration (readers use it to pick dictionaries and typography) all follow the chosen language; a Chinese book uses 「来源：/作者：/发布：」「原文链接：」「收藏文章」「目录」 etc. Without the flag, config `epub.language` decides; if that is empty too, the system locale decides (Chinese system → Chinese book, anything else → English book). `send-kindle` and `export-md` use the same decision chain.
+
+`--max-mail-mb N` is the **per-email total attachment cap** (without it, config `mail.max_attachment_mb`; pass 0 = no limit): while generating, articles are packed oldest first under a conservative size estimate, stopping before the next one would overflow (the cut is at article boundaries — every article stays whole). The completion line is then followed by the list of entries left out for size — they stay unread, and together with `sync set` (below) the next fetch picks them up again. Whether or not truncation happened, the last line is "Last included entry id", for rewinding the cursor. Each volume's completion line also shows the file size and the entry ids inside.
+
+Two kinds of problems are handled automatically while building (no flags needed): **feeds that only publish summaries** are fetched from the original page (per the feed's reading setting; without one, only when the text is very short); **hotlink-protected images** are downloaded with the referring page and a real browser identity, switching strategy and retrying when refused. A statistics line follows the completion line (e.g. `Full text: 2 via feed setting / 3 via heuristic / 1 kept original`); when nothing needs fetching, it still prints `Full text: nothing to fetch (content already complete)`.
+
+Every article ends with an "Original" link; when built with a read-write token there is also a **"Bookmark article"** link — it opens a confirmation page on the RSS Cloud gateway (it shows whether this article is starred; tap Save to finish; already-starred articles show the state directly), for starring mid-read on an e-reader. The link is signed by the gateway, valid for that single article for 90 days, and contains none of your personal tokens; with a read-only token the tool notes that the bookmark link was not added and still builds the book.
+
+### `x6o4 send-kindle --file file1[,file2...] [--subject SUBJECT] [--lang zh|en]`
+
+Sends the e-book(s) to your Kindle address. Multiple volumes are merged into one email; near the size cap they are packed into a zip (Amazon unpacks it automatically). Multiple volumes can also be passed repeatedly (`--file vol1 --file vol2`; in Git Bash a comma-separated path list is not auto-converted, the repeated form is safer). `--file` takes literal file paths — copy the full path after the "→" on the build-epub completion line verbatim; this tool does not expand wildcards (`*`), and in Windows terminals wildcards containing Chinese characters can fail to match due to encoding, so prefer full paths. Config `mail_transport` decides SMTP or agently-cli; with the agently transport the send timeout adapts to the attachment size (120 seconds base, plus 30 seconds per MB, 15 minutes max), and an abnormal exit is not immediately a failure: the tool first checks the agent mailbox's "Sent" list — if the message is verified as actually sent, it is treated as success and the copy is cleaned up as usual (one extra reminder line in the result); only a confirmed non-send is reported as failure. After a successful agently send, the "Sent" copy is permanently deleted automatically (see the config notes above). The email subject defaults to the first file's name (language follows the book title); `--lang` only affects the **email body** and the subject suffix when the mail splits into several, with the same decision chain as `build-epub`.
+
+### `x6o4 mark-read --ids id1,id2`
+
+Marks the given articles as read (at most 500 per run).
+
+### `x6o4 export-md --from entries.json [--since DATE] [--lang zh|en]`
+
+Converts articles to Markdown files in your notes vault. Already-imported articles are skipped automatically; re-running is safe. Like the e-book path, it handles summary feeds (fetches the full text) and hotlink-protected images (graded download) automatically, with a statistics line after the completion line. `--lang` only affects the **placeholder text when an image cannot be fetched** (frontmatter field names are English regardless); the decision chain is the same as `build-epub`.
+
+### `x6o4 skip add --ids ...` / `skip list` / `skip clear`
+
+Maintains the "skip list": listed articles stay out of unread screening for 30 days. (After the unread skill moved to the `--sync` incremental cursor, the normal flow no longer writes skip records; this command remains for manually suppressing individual articles — e.g. a few feeds' low-quality items reappearing after a cursor rewind.)
+
+### `x6o4 sync status` / `sync set <id>` / `sync reset` (optionally `--category-id N` or `--feed-id N`)
+
+Show / position / zero the incremental-fetch cursor. After `reset`, the next `--sync` starts again from the oldest unread — an accidental reset loses no data, it only refetches everything; resetting cannot be undone, so the output lists the cleared values, and `set` can restore them. `set <id>` positions the cursor at the given entry: unread above it will be fetched again. After a successful e-book build, the unread-push flow uses it automatically to rewind to the "last included entry" — articles beyond the quota, beyond the size cap, or never reached by evaluation all sit after the last included entry, so none is missed and all get another chance; articles filtered out during evaluation that sit before the last included entry are passed over for good (the expected incremental behavior).
+
+Cursors have two layers: unfiltered fetches advance the **global cursor**; a `--sync` fetch with `--category-id`/`--feed-id` advances **only that filter's own cursor**, starting from the larger of the two. That way, after incremental fetching by category, the next full unread fetch continues from the global cursor and misses nothing in other categories; conversely, articles below the global cursor never re-enter a filtered fetch's candidate pool (unfiltered fetches already processed them), and when a filter's cursor is below the global one, `entries` prints a notice line. `sync set` without arguments acts on the global cursor; with `--category-id`/`--feed-id` it acts on that one filter's cursor only. `sync reset` without arguments clears the global cursor **and every filter cursor** (the output lists each original value); with `--category-id`/`--feed-id` it clears only that filter's cursor, but the start point is still bounded by the global cursor — entries before it cannot be screened out again that way; to screen them you must `reset` without arguments, then restore the global cursor and the other filter cursors with `set`.
+
+### `x6o4 config path` / `config show` / `config check` / `config language [zh|en|auto]`
+
+Shows the config file's location / key settings (per-run article target, attachment size cap, the interface and text-language decisions, mail transport, etc.; no tokens or passwords) / checks completeness / shows or changes the interface language.
+
+`config language` without a value shows the current interface language and where it came from; `zh` or `en` is written to the config and takes effect from the next command (the confirmation line still displays in the previous language); `auto` clears the setting and restores system detection.
+
+### `x6o4 skills install`
+
+Installs the repository's three AI skills into the `.agents/skills` folder of your user directory (the location the various AI assistants agreed to scan together). Installation is by "link": the skill files actually live in the npm package, so `npm update -g x6o4-tools` updates the skill content automatically — no reinstall needed. A same-named folder that already exists and was not created by this tool's link is skipped, not overwritten.
+
+## Common errors and what to do
+
+Prompt texts exist in Chinese and English (decision rules under "Terminal output language" at the top); this table lists the English wording — the Chinese section's table lists the Chinese wording; the meanings are identical.
+
+| Appears in the error | Meaning | Fix |
+|---|---|---|
+| Token invalid or revoked | your RSS Cloud password changed, or the account state changed | `x6o4 login` again |
+| read-only and cannot write | the current token is read-only | `x6o4 login` again (read-write is the default) |
+| Feed id not found | wrong `--id` | check ids with `x6o4 feeds` |
+| entitlement missing (SUBSCRIPTION…) | the RSS Cloud subscription expired | continue after renewing |
+| Too many requests | operations came too densely | wait a minute and retry |
+| RSS upstream is temporarily unavailable | the service is busy | retry later |
+| agently-cli command not found | the agently transport is selected but the tool is not installed | `npm install -g @tencent-qqmail/agently-cli` |
+| Attachment not found | `send-kindle`'s `--file` path is wrong, no file at that location | resend with the full path after the build-epub completion line's "→"; the epub is written to the directory build-epub was run in |
+| agently-cli is not logged in | installed but not authorized, or the authorization expired | run `agently-cli auth login` in a terminal |
+| force-terminated (agently send) | large attachment, the upload outlasted the adaptive timeout | follow the note in the error: first check the mailbox's "Sent" folder for this message before resending — resending a message that actually went out delivers it twice |
+
+---
+
+# Chinese Doc
 
 `x6o4` 是本仓库提供的小工具。平时由 AI 助手替你调用；你也可以自己在终端使用。安装：`npm install -g x6o4-tools`（需要 Node.js 18 或更高版本），装好后直接输入 `x6o4`。
 

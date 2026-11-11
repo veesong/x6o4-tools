@@ -140,15 +140,20 @@ const UI_TEXT = {
     sendAgentlyPreSubmit: '这类失败发生在邮件提交之前，不会产生已发出的邮件',
     sendAgentlyFail: (log, checked, hint) => `agently-cli 发送失败（${log}）。${checked}。${hint}`
       + '人工兜底：亚马逊 Send to Kindle 网页版上传（单个文档最大 200MB）或数据线拷贝，epub 文件已在本地',
+    agentlyKilled: (sec) => `超过 ${sec} 秒未完成，命令被强制结束`,
+    agentlyExitCode: (code) => `退出码 ${code}`,
     sendSmtpFail: (msg) => `发送失败（${msg}）。常见原因：SMTP 授权码失效、发件地址未加入亚马逊认可列表。`
       + '人工兜底：亚马逊 Send to Kindle 网页版上传（单个文档最大 200MB）或数据线拷贝，epub 文件已在本地',
     sendDeleteListErr: (err) => `查询「已发送」列表失败（${err}），这封邮件的副本未清理`,
     sendDeleteNotFound: (subject) => `「已发送」里没找到主题为「${subject}」的邮件，副本未清理`,
+    sendTrashFail: (id) => `邮件 ${id} 移入已删除失败，副本未清理`,
+    sendDeleteFail: (id) => `邮件 ${id} 已移入已删除，但彻底清除失败（30 天后自动清除，也可在邮箱里手动清空）`,
 
     // ---- export-md ----
     mdUsage: '用法：x6o4 export-md --from entries.json [--since 2026-01-01] [--lang zh|en]',
     mdDone: (a, s, f) => `✔ 新增 ${a} 篇，跳过 ${s} 篇（已导入/范围外）${f ? `，失败 ${f} 篇` : ''}`,
     mdAdded: (file, title) => `  + ${file} ← ${title}`,
+    mdSkippedOld: (title) => `${title}（早于起始日期，跳过）`,
     mdFailed: (title, reason) => `  ✘ ${title}：${reason}`,
     mdNoVault: '缺少 obsidian.vault_dir（笔记库目录）',
 
@@ -364,15 +369,20 @@ Usage:
     sendAgentlyPreSubmit: 'This kind of failure happens before the message is submitted, so no email was sent',
     sendAgentlyFail: (log, checked, hint) => `agently-cli send failed (${log}). ${checked}. ${hint}`
       + ' Manual fallback: upload via the Amazon Send to Kindle web page (documents up to 200MB) or copy over USB; the epub file is already local',
+    agentlyKilled: (sec) => `did not finish within ${sec} seconds and was force-terminated`,
+    agentlyExitCode: (code) => `exit code ${code}`,
     sendSmtpFail: (msg) => `Send failed (${msg}). Common causes: the SMTP app password expired, or the sender address is not on your Amazon approved list.`
       + ' Manual fallback: upload via the Amazon Send to Kindle web page (documents up to 200MB) or copy over USB; the epub file is already local',
     sendDeleteListErr: (err) => `Failed to query the "Sent" list (${err}); the sent copy was not cleaned up`,
     sendDeleteNotFound: (subject) => `No message with subject "${subject}" found in "Sent"; the copy was not cleaned up`,
+    sendTrashFail: (id) => `Failed to move message ${id} to Trash; the sent copy was not cleaned up`,
+    sendDeleteFail: (id) => `Message ${id} was moved to Trash but permanent deletion failed (it auto-deletes after 30 days, or empty the Trash in the mailbox yourself)`,
 
     // ---- export-md ----
     mdUsage: 'Usage: x6o4 export-md --from entries.json [--since 2026-01-01] [--lang zh|en]',
     mdDone: (a, s, f) => `✔ Added ${a}, skipped ${s} (already imported / out of range)${f ? `, failed ${f}` : ''}`,
     mdAdded: (file, title) => `  + ${file} ← ${title}`,
+    mdSkippedOld: (title) => `${title} (older than the start date, skipped)`,
     mdFailed: (title, reason) => `  ✘ ${title}: ${reason}`,
     mdNoVault: 'Missing obsidian.vault_dir (your note library directory)',
 

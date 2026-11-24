@@ -78,10 +78,10 @@ function langOf(flags, cfg) {
   return lang;
 }
 
-// 铸造「收藏文章」链接并挂到条目（v1.23）：链接由网关铸造（内含签名令牌，
-// 不含个人访问令牌），条目挂上 save_url 后 epub 页脚才会出现收藏行。
+// 铸造「添加到收藏或稍后阅读」链接并挂到条目：链接由网关铸造（内含签名令牌，
+// 不含个人访问令牌），条目挂上 save_url 后 epub 页脚才会出现这一行。
 // 超过单次上限 500 条按 500 分批。铸造失败（只读令牌 403、网关版本过旧 404、
-// 网络异常等）不阻断出书——stderr 提示一行后继续，epub 只是少了收藏行。
+// 网络异常等）不阻断出书——stderr 提示一行后继续，epub 只是少了这一行。
 async function applySaveLinks(entries, client) {
   const byId = new Map();
   try {

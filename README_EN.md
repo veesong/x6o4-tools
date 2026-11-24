@@ -94,7 +94,7 @@ The first time you use "save into notes", the AI asks which folder on your compu
 
 Generated e-books and notes automatically take care of two common problems, with no setup on your side: **feeds that only provide a summary** are re-opened on their websites to get the full text; **images blocked by hotlink protection** are retried with a different download method. If you've turned on "fetch full text" or "bypass image hotlink protection" for a feed in the mobile app or the web console, the very same settings apply here.
 
-Every article in a generated e-book ends with two links. **"Original"** leads back to the article's web page. **"Bookmark article"** is for the moment you're halfway through a piece on your Kindle and want to star it: open the link, tap "Save", done — no need to pick up your phone. Articles that are already starred simply show "Saved". The bookmark link is valid for 90 days and works for that one article only.
+Every article in a generated e-book ends with two links. **"Original"** leads back to the article's web page. **"Bookmark or read later"** is for the moment you're halfway through a piece on your Kindle and want to keep it: open the link and tap "Save" to star it — done, no need to pick up your phone; articles that are already starred simply show "Saved". If you have connected Instapaper in the RSS Cloud console, the same page also offers "Add to read later", which puts the article into your Instapaper read-later list. The link is valid for 90 days and works for that one article only.
 
 The language of the e-book follows you automatically: talk to the AI in English and the fixed texts of the book (contents, source, date and so on) plus the email body will be English; talk in Chinese, or whenever the AI is unsure, and the tool decides from your computer's system language.
 
@@ -111,7 +111,7 @@ The language of the e-book follows you automatically: talk to the AI in English 
 
 - Your password exists only in the moment you type it. It is not stored, not passed on, and never visible to the AI.
 - The long-term token is stored only on your own computer (in the `.x6o4-tools` folder under your user directory). It can read your articles, mark them as read and adjust per-feed reading settings — it cannot touch your password or your account settings.
-- The "Bookmark article" links inside an e-book work for their own article only and expire after 90 days. Forwarding the e-book to someone else never leaks your token.
+- The "Bookmark or read later" links inside an e-book work for their own article only and expire after 90 days. Forwarding the e-book to someone else never leaks your token.
 - Your article content travels only between your own computer and your own mailbox — no third party in between.
 - You can take the permission back at any time (see the last row of the previous section).
 

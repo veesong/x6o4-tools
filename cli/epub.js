@@ -71,9 +71,10 @@ async function replaceImages(html, fn, S = stringsFor('zh')) {
 }
 
 // ---- 章节与书结构 ----
-// entry.save_url 存在时在原文链接下方追加「收藏文章」行（v1.23）：链接由网关
-// 铸造（含签名令牌，不含个人访问令牌），点开是网关的墨水屏收藏确认页；
-// 铸造失败（只读令牌等）时 save_url 缺省，本行整体不出现。
+// entry.save_url 存在时在原文链接下方追加一行「添加到收藏或稍后阅读」：链接由
+// 网关铸造（含签名令牌，不含个人访问令牌），点开是网关的墨水屏确认页，在那里可以
+// 收藏这篇文章，也可以把它添加到稍后阅读（Instapaper）；铸造失败（只读令牌等）时
+// save_url 缺省，本行整体不出现。
 function chapterXhtml(entry, bodyHtml, S = stringsFor('zh')) {
   const meta = [
     entry.feed && entry.feed.title ? `${S.sourceLabel}${entry.feed.title}` : '',

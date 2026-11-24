@@ -93,15 +93,16 @@ test('buildEpub：结构（mimetype 首条且不压缩/清单/章节/引用一�
   assert.match(ch, /<h1>文章1<\/h1>/);
   assert.match(ch, /原文链接/);
   assert.match(ch, /来源：源/);
-  // 未铸造收藏链接（无 save_url）时不出收藏行
-  assert.ok(!ch.includes('收藏文章'), '无 save_url 不应出现收藏行');
+  // 未铸造链接（无 save_url）时不出「添加到收藏或稍后阅读」这一行
+  assert.ok(!ch.includes('添加到收藏或稍后阅读'), '无 save_url 不应出现收藏与稍后阅读链接行');
+  assert.ok(!ch.includes('收藏文章'), '旧文字「收藏文章」不应再出现');
   const opf = await zip.files['OEBPS/content.opf'].async('string');
   assert.match(opf, /urn:uuid:/);
   assert.match(opf, /测试书（一）/);
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
-test('chapterXhtml：带 save_url 时在原文链接下方渲染收藏文章行', () => {
+test('chapterXhtml：带 save_url 时在原文链接下方渲染「添加到收藏或稍后阅读」行', () => {
   const { escapeXml } = require('../cli/epub');
   const entry = {
     id: 9, title: '标 题', url: 'https://e.example/9?a=1&b=2',
@@ -109,16 +110,18 @@ test('chapterXhtml：带 save_url 时在原文链接下方渲染收藏文章行'
     feed: { title: '源<名>' }, content: '',
   };
   const ch = chapterXhtml(entry, '<p>正文</p>');
-  // 收藏行在原文链接行之后，URL 与标题均经转义
+  const LINK_TEXT = '添加到收藏或稍后阅读';
+  // 链接行在原文链接行之后，URL 与标题均经转义
   assert.match(ch, /原文链接：/);
-  assert.ok(ch.indexOf('原文链接：') < ch.indexOf('收藏文章'), '收藏行应紧跟原文链接之后');
-  assert.ok(ch.includes(`<a href="${entry.save_url}">收藏文章</a>`), '收藏行链接应为转义后的 save_url');
+  assert.ok(ch.indexOf('原文链接：') < ch.indexOf(LINK_TEXT), '链接行应紧跟原文链接之后');
+  assert.ok(ch.includes(`<a href="${entry.save_url}">${LINK_TEXT}</a>`), '链接应为转义后的 save_url，文字为「添加到收藏或稍后阅读」');
+  assert.ok(!ch.includes('收藏文章'), '旧文字「收藏文章」不应再出现');
   assert.match(ch, /原文链接：<a href="https:\/\/e\.example\/9\?a=1&amp;b=2">/);
   assert.match(ch, /来源：源&lt;名&gt;/);
   // save_url 缺省不渲染（隐式 undefined / 空串均视为无链接）
   for (const saveUrl of [undefined, '']) {
     const plain = chapterXhtml({ ...entry, save_url: saveUrl }, '');
-    assert.ok(!plain.includes('收藏文章'), '无有效 save_url 不应出现收藏行');
+    assert.ok(!plain.includes(LINK_TEXT), '无有效 save_url 不应出现收藏与稍后阅读链接行');
   }
 });
 
@@ -277,9 +280,10 @@ test('buildEpub：lang=en 时书内固定文案、书名与语言元数据都是
     assert.match(ch, /xml:lang="en"/);
     assert.ok(ch.includes('<p class="meta">Source: Feed | Author: Jane | Published: 2026-10-18</p>'), '页眉三项为英文，分隔符为半角竖线');
     assert.ok(ch.includes('Original: <a href="https://e.example/1">'), '页脚原文链接为英文');
-    assert.ok(ch.includes('>Bookmark article</a>'), '收藏链接文字为英文');
+    assert.ok(ch.includes('>Bookmark or read later</a>'), '收藏与稍后阅读链接的文字为英文');
+    assert.ok(!ch.includes('Bookmark article'), '旧文字 "Bookmark article" 不应再出现');
     assert.ok(ch.includes('<p>[image omitted]</p>'), '清洗阶段的图片占位为英文');
-    for (const zhText of ['来源：', '作者：', '发布：', '原文链接', '收藏文章', '图片已省略', '｜']) {
+    for (const zhText of ['来源：', '作者：', '发布：', '原文链接', '收藏文章', '添加到收藏或稍后阅读', '图片已省略', '｜']) {
       assert.ok(!ch.includes(zhText), `英文书的章节里不应出现「${zhText}」`);
     }
 

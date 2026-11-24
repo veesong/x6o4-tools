@@ -229,7 +229,7 @@ const UI_TEXT = {
     logoutClearedNoMatch: '✔ 本机保存的令牌已清除（服务端列表里没有匹配的令牌，可能早已吊销）。',
     logoutClearedInvalid: '✔ 服务端已不认这个令牌（可能已被吊销），本机保存已清除。',
     logoutFail: (msg) => `✘ 退出失败：${msg}`,
-    saveLinksFail: (msg) => `（收藏链接未添加：${msg}）`,
+    saveLinksFail: (msg) => `（收藏与稍后阅读链接未添加：${msg}）`,
 
     // ---- 服务端错误码的友好指引（api.js）----
     apiTokenInvalid: '令牌无效或已吊销（修改过密码、重置过密码、账号被封都会联动吊销），请在终端重新运行 x6o4 login',
@@ -458,7 +458,7 @@ Usage:
     logoutClearedNoMatch: '✔ Local token removed (no matching token in the server list; it may have been revoked already).',
     logoutClearedInvalid: '✔ The server no longer accepts this token (probably revoked); local copy removed.',
     logoutFail: (msg) => `✘ Logout failed: ${msg}`,
-    saveLinksFail: (msg) => `(Bookmark links not added: ${msg})`,
+    saveLinksFail: (msg) => `(Bookmark / read later links not added: ${msg})`,
 
     // ---- server error-code guidance (api.js) ----
     apiTokenInvalid: 'Token invalid or revoked (a password change/reset or account suspension revokes every token); run x6o4 login again in a terminal',

@@ -239,7 +239,7 @@ test('build-epub：--from 重复传参等价于逗号列表（离线）', () => 
   fs.rmSync(work, { recursive: true, force: true });
 });
 
-// v1.23：收藏链接铸造——按条目 id 挂 save_url；铸造失败降级（不抛错、不挂链接），
+// 收藏与稍后阅读链接的铸造——按条目 id 挂 save_url；铸造失败降级（不抛错、不挂链接），
 // 超过 500 条按 500 分批。
 test('applySaveLinks：挂链接、失败降级、分批铸造', async () => {
   const { applySaveLinks } = require('../cli/x6o4');

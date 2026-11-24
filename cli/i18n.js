@@ -19,7 +19,7 @@ const STRINGS = {
     publishedLabel: '发布：',          // 文章页眉「发布：yyyy-MM-dd」
     metaSep: ' ｜ ',                  // 页眉三项之间的分隔符
     originalLabel: '原文链接：',       // 文章页脚「原文链接：<网址>」
-    saveArticle: '收藏文章',           // 文章页脚收藏链接的文字
+    saveArticle: '添加到收藏或稍后阅读',   // 文章页脚链接的文字（打开后可以收藏，也可以添加到稍后阅读）
     tocTitle: '目录',                 // 目录页（nav.xhtml）的标题
     titlePageLabel: '题头页',          // 目录文件（toc.ncx）里第一个导航点的名字
     defaultBookTitle: 'x6o4 文章精选', // 指定 --out 但没指定 --title 时的书名
@@ -44,7 +44,7 @@ const STRINGS = {
     publishedLabel: 'Published: ',
     metaSep: ' | ',
     originalLabel: 'Original: ',
-    saveArticle: 'Bookmark article',
+    saveArticle: 'Bookmark or read later',
     tocTitle: 'Contents',
     titlePageLabel: 'Title page',
     defaultBookTitle: 'x6o4 Articles',

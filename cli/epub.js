@@ -238,9 +238,9 @@ async function buildEpub(entries, opts) {
     const images = [];
     const bodyHtml = await replaceImages(html, async (url) => {
       try {
-        // 分级下载：文章地址与配置来源由 imagedl 决定 Referer 序列
-        const raw = await downloadImage(url, entry.url, entry._imgReferer);
-        if (!raw) return null; // 四级都取不到 → 文字占位，不中断整本书
+        // 分级下载：Referer 序列由 imagedl 按文章地址决定（文章根域名 → 不发 → 图片自身根域名）
+        const raw = await downloadImage(url, entry.url);
+        if (!raw) return null; // 三级都取不到 → 文字占位，不中断整本书
         const processed = await processImageBuffer(raw.buffer, epubCfg);
         imgSeq += 1;
         images.push({ id: imgSeq, buf: processed });

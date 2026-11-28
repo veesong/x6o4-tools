@@ -64,13 +64,12 @@ List and revoke your long-lived tokens. After a revoke, that computer needs `log
 
 Lists your feeds and each feed's unread count. The number at the start of each line is the **feed id** (used by `entries --feed-id`, `feeds config --id`); the number inside the category brackets `[#id name]` is the **category id** (used by `entries --category-id`). A trailing `[fulltext]` or `[hotlink]` marks feeds with reading settings configured.
 
-### `x6o4 feeds config --id N --full true|false --referer true|false [--referer-url URL]`
+### `x6o4 feeds config --id N --full true|false --referer true|false`
 
 Saves one feed's reading settings to the server (shared with the phone app and the web management page):
 
 - `--full`: fetch the original page. On = when a feed only provides a summary, automatically open the article page and take the full text; off = don't.
-- `--referer`: defeat image hotlink protection. On = send the referring page when downloading images (protected image hosts only serve images then).
-- `--referer-url`: the referring URL to send; normally leave it empty (derived from the article's site).
+- `--referer`: defeat image hotlink protection. On = when downloading images, send a referring page derived automatically from each article's site (no URL to configure; works for aggregated feeds whose articles come from different sites).
 
 Needs a **read-write** token (the `login` default). Find ids with `x6o4 feeds`.
 
@@ -217,13 +216,12 @@ Prompt texts exist in Chinese and English (decision rules under "Terminal output
 
 列出你的订阅源和每个源的未读数。每行开头的数字是**订阅源编号**（`entries --feed-id`、`feeds config --id` 用它）；分类方括号 `[#编号 名称]` 里的数字是**分类编号**（`entries --category-id` 用它）。行尾的 `[全文]`、`[防盗链]` 表示该源设置了阅读配置。
 
-### `x6o4 feeds config --id 编号 --full true|false --referer true|false [--referer-url 网址]`
+### `x6o4 feeds config --id 编号 --full true|false --referer true|false`
 
 保存某个订阅源的阅读设置到服务端（和手机 App、网页管理页共用同一份）：
 
 - `--full`：拉取原文。开 = 订阅源只给摘要时自动打开原文网页取全文；关 = 不拉。
-- `--referer`：解除图片防盗链。开 = 下载图片时带上来源网址（有防盗链的图床才能取到图）。
-- `--referer-url`：防盗链来源网址，一般留空（自动按文章所在网站）。
+- `--referer`：解除图片防盗链。开 = 下载图片时自动按每篇文章所在的网站推导来源（无需配置网址；文章来自不同网站的聚合源也能正确取图）。
 
 需要**读写**令牌（`login` 默认创建的就是）。编号用 `x6o4 feeds` 查。
 

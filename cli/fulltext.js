@@ -107,14 +107,9 @@ function extractReadable(html, baseUrl) {
   }
 }
 
-// 单篇增强：按判定结果拉原文，过守卫才替换正文；同时给该篇确定图片下载的
-// 首选来源（配置开启防盗链用其来源网址，否则由下载模块按文章网址分级）。
+// 单篇增强：按判定结果拉原文，过守卫才替换正文。
 // 返回 { attempted, ok, reason }——统计与汇报用，正文与提取结果不外泄。
 async function enrichOne(entry, cfg, fetchImpl = fetch) {
-  if (!entry || entry._imgReferer === undefined) {
-    const prefer = cfg && cfg.referer && cfg.referer_url ? cfg.referer_url : '';
-    if (entry) entry._imgReferer = prefer;
-  }
   const reason = needsFullText(entry ? entry.content : '', cfg);
   if (!reason || !entry.url || !/^https?:/i.test(entry.url)) {
     return { attempted: false, ok: false, reason };

@@ -316,11 +316,8 @@ async function main() {
         return;
       }
       const body = { full, referer };
-      if (flags['referer-url'] !== undefined && flags['referer-url'] !== true) {
-        body.referer_url = String(flags['referer-url']);
-      }
       await client.putReadingConfig(id, body);
-      console.log(t.feedsConfigSaved(id, full, referer, body.referer_url));
+      console.log(t.feedsConfigSaved(id, full, referer));
       return;
     }
     const { feeds, categories } = await client.feeds();

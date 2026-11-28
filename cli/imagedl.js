@@ -1,12 +1,12 @@
-// 图片下载分级重试：全程真实浏览器标识；防盗链按四级 Referer 依次尝试——
-// 设置里的来源网址 → 文章网址根域名 → 完全不发 Referer → 图片自身根域名。
-// 前两级覆盖「要求自家来源」的图床（最常见）；第三级覆盖「禁止任何来源」的
-// 图床（知乎、微博类）；第四级兜底少数只认图片自身域名的源。四级都失败
-// 返回 null，降级策略由调用方决定（电子书占位 / 笔记保留远程链接），
-// 与改动前一致。
+// 图片下载分级重试：全程真实浏览器标识；防盗链按三级 Referer 依次尝试——
+// 文章网址根域名 → 完全不发 Referer → 图片自身根域名。第一级覆盖「要求
+// 自家来源」的图床（最常见，聚合源的每篇文章各自推导即在此级解决）；
+// 第二级覆盖「禁止任何来源」的图床（知乎、微博类）；第三级兜底少数只认
+// 图片自身域名的源。三级都失败返回 null，降级策略由调用方决定
+// （电子书占位 / 笔记保留远程链接），与改动前一致。
 const { BROWSER_UA } = require('./fulltext');
 
-const IMAGE_TIMEOUT_MS = 30000; // 每级超时（与原单次下载一致，四级最多约 2 分钟）
+const IMAGE_TIMEOUT_MS = 30000; // 每级超时（与原单次下载一致，三级最多约 90 秒）
 
 function originOf(u) {
   try {
@@ -17,13 +17,12 @@ function originOf(u) {
 }
 
 // Referer 尝试序列（去重保持顺序；null 表示该级不发 Referer）
-function refererLadder(url, articleUrl, cfgReferer) {
+function refererLadder(url, articleUrl) {
   const seq = [];
   const push = (v) => {
     const s = String(v || '').trim();
     if (s && !seq.includes(s)) seq.push(s);
   };
-  push(cfgReferer);
   push(originOf(articleUrl));
   seq.push(null);
   push(originOf(url));
@@ -31,9 +30,9 @@ function refererLadder(url, articleUrl, cfgReferer) {
 }
 
 // 下载单张图片：返回 { buffer, contentType }，全失败返回 null。
-async function downloadImage(url, articleUrl, cfgReferer, fetchImpl = fetch) {
+async function downloadImage(url, articleUrl, fetchImpl = fetch) {
   if (!/^https?:/i.test(url)) return null;
-  for (const referer of refererLadder(url, articleUrl, cfgReferer)) {
+  for (const referer of refererLadder(url, articleUrl)) {
     try {
       const headers = {
         'User-Agent': BROWSER_UA,

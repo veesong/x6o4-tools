@@ -56,8 +56,8 @@ function hash8(s) {
 }
 
 // 下载图片到 assets 目录并把正文里的远程链接改写为相对路径（download_images 开关）。
-// 下载走 imagedl 分级重试（文章地址作为 Referer 首选，全失败保留远程链接）。
-async function localizeImages(md, assetsDir, entryUrl, imgReferer) {
+// 下载走 imagedl 分级重试（按文章地址推导 Referer，全失败保留远程链接）。
+async function localizeImages(md, assetsDir, entryUrl) {
   const out = [];
   const re = /!\[([^\]]*)\]\(([^)\s]+)[^)]*\)/g;
   let last = 0;
@@ -67,7 +67,7 @@ async function localizeImages(md, assetsDir, entryUrl, imgReferer) {
     const alt = m[1];
     const url = m[2];
     out.push(md.slice(last, m.index));
-    const res = await downloadImage(url, entryUrl, imgReferer);
+    const res = await downloadImage(url, entryUrl);
     if (res) {
       let ext = 'jpg';
       const ct = res.contentType;
@@ -150,7 +150,7 @@ async function exportMd(entries, cfg, { since, enrich, lang } = {}) {
       let body = nhm.translate(backfillLazyImages(entry.content || '', lang));
       body = body.replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n'); // 换行统一 + 连续空行压缩
       if (ob.download_images !== false) {
-        body = await localizeImages(body, assetsDir, entry.url, entry._imgReferer);
+        body = await localizeImages(body, assetsDir, entry.url);
       }
       await fsp.writeFile(path.join(dir, file), `${frontmatter(entry, importedAt)}\n\n${body}\n`, 'utf8');
       state[entry.url] = file;

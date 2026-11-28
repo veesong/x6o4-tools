@@ -100,7 +100,6 @@ test('enrichEntries：启发式拉取成功替换正文并记入 persistable；�
   assert.strictEqual(stats.failed, 0);
   assert.deepStrictEqual(stats.persistable, [{ id: 7, title: '示例源' }]);
   assert.ok(entry.content.includes('src="https://a.example/img/a.jpg"'), '正文应替换为提取结果');
-  assert.strictEqual(entry._imgReferer, ''); // 无防盗链配置 → 下载模块按文章地址分级
 
   // 拉取失败（网络错误）：保留原正文，计失败
   const bad = fakeFetch([{ url: 'https://a.example/post/1', throw: true }]);
@@ -116,12 +115,11 @@ test('enrichEntries：启发式拉取成功替换正文并记入 persistable；�
   assert.strictEqual(none.calls.length, 0, '配置关闭时不应访问原文网页');
   assert.strictEqual(st3.configured + st3.heuristic + st3.failed, 0);
 
-  // 配置 full=true + referer：必拉且图片首选来源用配置网址
+  // 配置 full=true：必拉（防盗链 Referer 由下载模块按文章地址自动推导）
   const okFetch = fakeFetch([{ url: 'https://a.example/post/1', body: page }]);
   const e4 = { id: 4, title: '配置文', url: 'https://a.example/post/1', content: `<p>${'长'.repeat(1500)}</p>`, feed: { id: 9 } };
-  const st4 = await enrichEntries([e4], { 9: { full: true, referer: true, referer_url: 'https://a.example/' } }, { fetchImpl: okFetch });
+  const st4 = await enrichEntries([e4], { 9: { full: true, referer: true } }, { fetchImpl: okFetch });
   assert.strictEqual(st4.configured, 1);
-  assert.strictEqual(e4._imgReferer, 'https://a.example/');
   assert.strictEqual(st4.persistable.length, 0, '有配置的源不进待持久化清单');
 });
 

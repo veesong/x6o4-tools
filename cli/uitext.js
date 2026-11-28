@@ -29,7 +29,7 @@ const UI_TEXT = {
   x6o4 status                    账号/权益/未读/收藏概览（令牌只显前缀）
   x6o4 tokens list|revoke <编号>  查看与吊销个人令牌
   x6o4 feeds                     订阅源与分类（含未读数；[全文]/[防盗链] 为已设置的阅读配置）
-  x6o4 feeds config --id N --full true|false --referer true|false [--referer-url 网址]
+  x6o4 feeds config --id N --full true|false --referer true|false
                                  保存单源阅读设置到服务端（App 与网页面板共用；需读写令牌）
   x6o4 entries [--status unread|read] [--starred] [--feed-id N] [--category-id N]
               [--limit N] [--offset N] [--order ...] [--direction ...] [--content full|none]
@@ -65,8 +65,8 @@ const UI_TEXT = {
     tokensRevoked: (id) => `✔ 已吊销令牌 ${id}`,
 
     // ---- feeds ----
-    feedsConfigUsage: '用法：x6o4 feeds config --id N --full true|false --referer true|false [--referer-url 网址]',
-    feedsConfigSaved: (id, full, referer, url) => `✔ 已保存订阅源 ${id} 的阅读设置（拉取原文：${full ? '开' : '关'}；解除图片防盗链：${referer ? '开' : '关'}${url ? `；来源网址 ${url}` : ''}）`,
+    feedsConfigUsage: '用法：x6o4 feeds config --id N --full true|false --referer true|false',
+    feedsConfigSaved: (id, full, referer) => `✔ 已保存订阅源 ${id} 的阅读设置（拉取原文：${full ? '开' : '关'}；解除图片防盗链：${referer ? '开' : '关'}）`,
     feedsHead: (n, m) => `订阅源 ${n} 个 / 分类 ${m} 个：`,
     feedsUnread: (n) => `未读 ${n}`,
     feedsMarkFull: '全文',
@@ -256,7 +256,7 @@ Usage:
   x6o4 status                    Account / entitlement / unread / starred overview (token prefix only)
   x6o4 tokens list|revoke <id>   View and revoke personal tokens
   x6o4 feeds                     Feeds and categories (with unread counts; [fulltext]/[hotlink] marks configured reading settings)
-  x6o4 feeds config --id N --full true|false --referer true|false [--referer-url URL]
+  x6o4 feeds config --id N --full true|false --referer true|false
                                  Save per-feed reading settings to the server (shared with the app and web console; needs a read-write token)
   x6o4 entries [--status unread|read] [--starred] [--feed-id N] [--category-id N]
               [--limit N] [--offset N] [--order ...] [--direction ...] [--content full|none]
@@ -294,8 +294,8 @@ Usage:
     tokensRevoked: (id) => `✔ Token ${id} revoked`,
 
     // ---- feeds ----
-    feedsConfigUsage: 'Usage: x6o4 feeds config --id N --full true|false --referer true|false [--referer-url URL]',
-    feedsConfigSaved: (id, full, referer, url) => `✔ Saved reading settings for feed ${id} (fetch full text: ${full ? 'on' : 'off'}; bypass image hotlink protection: ${referer ? 'on' : 'off'}${url ? `; referer URL ${url}` : ''})`,
+    feedsConfigUsage: 'Usage: x6o4 feeds config --id N --full true|false --referer true|false',
+    feedsConfigSaved: (id, full, referer) => `✔ Saved reading settings for feed ${id} (fetch full text: ${full ? 'on' : 'off'}; bypass image hotlink protection: ${referer ? 'on' : 'off'})`,
     feedsHead: (n, m) => `${n} feeds / ${m} categories:`,
     feedsUnread: (n) => `unread ${n}`,
     feedsMarkFull: 'fulltext',
